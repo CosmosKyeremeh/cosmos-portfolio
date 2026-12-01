@@ -1,61 +1,44 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 import { connectDatabase } from '../config/database';
 import Admin from '../models/Admin';
 
 dotenv.config();
 
-const seedAdmin = async (): Promise<void> => {
-  try {
-    const existingAdmin = await Admin.findOne({ email: 'admin@cosmosportfolio.com' });
+function readProvisioningInput() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Set ADMIN_EMAIL to a valid email address before provisioning.');
+  }
+  // bcrypt truncates after 72 bytes. Never accept a silently truncated password.
+  if (!password || password.length < 16 || Buffer.byteLength(password, 'utf8') > 72) {
+    throw new Error('ADMIN_PASSWORD needs at least 16 characters and at most 72 UTF-8 bytes.');
+  }
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    throw new Error('ADMIN_PASSWORD needs uppercase, lowercase, a number, and a symbol.');
+  }
+  return { email, password, name: process.env.ADMIN_NAME?.trim() || 'Cosmos Kyeremeh' };
+}
 
-    if (existingAdmin) {
-      console.log('ℹ️  Admin user already exists');
+async function seed(): Promise<void> {
+  try {
+    // Validate before connecting. The optional Next.js admin uses GitHub OAuth;
+    // it does not need this legacy account or this manual script.
+    const input = readProvisioningInput();
+    await connectDatabase();
+    if (await Admin.exists({ email: input.email })) {
+      console.log('This admin already exists; no account was changed.');
       return;
     }
-
-    await Admin.create({
-      email: 'admin@cosmosportfolio.com',
-      password: 'Admin123!',
-      name: 'Cosmos Kyeremeh',
-    });
-
-    console.log('✅ Admin user created successfully');
-    console.log('📧 Email: admin@cosmosportfolio.com');
-    console.log('🔑 Password: Admin123!');
-    console.log('⚠️  IMPORTANT: Change this password after first login!');
-  } catch (error) {
-    console.error('❌ Error seeding admin:', error);
-    throw error;
+    await Admin.create(input);
+    console.log('Admin provisioned. Credentials are never printed.');
+  } catch {
+    console.error('Provisioning failed. Check ADMIN_EMAIL, ADMIN_PASSWORD, and database configuration. No credentials have been logged.');
+    process.exitCode = 1;
+  } finally {
+    await mongoose.disconnect();
   }
-};
+}
 
-const seed = async (): Promise<void> => {
-  try {
-    console.log('');
-    console.log('='.repeat(50));
-    console.log('🌱 STARTING DATABASE SEED');
-    console.log('='.repeat(50));
-    console.log('');
-
-    await connectDatabase();
-    await seedAdmin();
-
-    console.log('');
-    console.log('='.repeat(50));
-    console.log('✅ DATABASE SEEDING COMPLETED');
-    console.log('='.repeat(50));
-    console.log('');
-
-    process.exit(0);
-  } catch (error) {
-    console.error('');
-    console.error('='.repeat(50));
-    console.error('❌ SEEDING FAILED');
-    console.error('='.repeat(50));
-    console.error(error);
-    console.error('');
-    process.exit(1);
-  }
-};
-
-seed();
+void seed();
