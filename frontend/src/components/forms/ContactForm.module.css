@@ -1,0 +1,35 @@
+.form, .unavailable { position: relative; padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid #353731; border-radius: 1rem; background: #191a18; color: #f0efe8; }
+.heading { margin-bottom: 1.75rem; }
+.heading h2, .unavailable h2 { margin: 0 0 0.6rem; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 500; letter-spacing: -0.035em; }
+.heading p { margin: 0; color: #a7aaa2; font-size: 0.875rem; }
+.fields { display: grid; gap: 1.35rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fields:disabled { opacity: 0.7; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+.field { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.field label { color: #f0efe8; font-size: 1rem; font-weight: 500; }
+.field input, .field textarea { width: 100%; min-width: 0; padding: 0.85rem 1rem; border: 1px solid #45483d; border-radius: 0.4rem; background: #10100f; color: #f0efe8; font: inherit; font-size: 1rem; line-height: 1.5; transition: border-color 160ms ease; }
+.field textarea { resize: vertical; min-height: 9rem; }
+.field input::placeholder, .field textarea::placeholder { color: #8e9287; }
+.field input:focus-visible, .field textarea:focus-visible, .submit:focus-visible, .emailLink:focus-visible, .direct a:focus-visible { outline: 3px solid #d8c98b; outline-offset: 3px; }
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: #e6a29a; }
+.fieldError { margin: 0; color: #efb2a9; font-size: 0.875rem; line-height: 1.5; }
+.note { margin: 0; color: #a7aaa2; font-size: 0.875rem; line-height: 1.6; }
+.submit { display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 48px; width: fit-content; padding: 0.8rem 1.4rem; border: 1px solid #d8c98b; border-radius: 0.4rem; color: #10100f; background: #d8c98b; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+.submit:hover { background: #e6dbaa; }
+.submit:active { transform: translateY(1px); }
+.submit:disabled { cursor: wait; }
+.feedback { margin: 1rem 0 0; color: #a7aaa2; font-size: 0.925rem; line-height: 1.7; }
+.feedback:empty { margin: 0; }
+.error { color: #efb2a9; }
+.success { color: #bed2a0; }
+.direct { margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid #353731; color: #a7aaa2; font-size: 0.875rem; line-height: 1.7; }
+.direct a, .emailLink { color: #d8c98b; text-decoration: underline; text-underline-offset: 0.3em; overflow-wrap: anywhere; }
+.mailIcon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-bottom: 2rem; border: 1px solid #45483d; border-radius: 50%; color: #d8c98b; }
+.unavailable > p { max-width: 34rem; margin: 1rem 0; color: #a7aaa2; line-height: 1.8; }
+.emailLink { display: inline-block; padding: 0.6rem 0; font-size: clamp(1rem, 2.5vw, 1.2rem); }
+.unavailable > .note { margin-top: 2rem; }
+.honeypot, .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.spinner { animation: spin 800ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } .submit { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .submit, .field input, .field textarea { transition: none; } }
